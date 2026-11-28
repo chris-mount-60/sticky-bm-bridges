@@ -1,0 +1,24 @@
+Numerical check of the companion note: one chi-square test per case
+numpy 2.5.3, Python 3.13.18; seeds 20261119-20261121, pilot runs +1000
+
+1. Algorithm 6, the forward step with drift (Proposition 4.5)
+    (Y_s, L_s): x=0.4 s=1.0 mu=0.7 alpha=0.9                       n 100000  cells 15  X2   19.74  p 0.139
+    (Y_s, L_s): x=0.3 s=1.5 mu=2.0 alpha=-1.3                      n 100000  cells 15  X2   11.66  p 0.634
+    (Y_s, L_s): x=0.2 s=2.0 mu=0.5 alpha=3.0                       n 100000  cells 13  X2   11.80  p 0.462
+    (Y_s, L_s): x=0.0 s=1.0 mu=1.0 alpha=1.5                       n 100000  cells 12  X2    9.65  p 0.563
+
+2. The two-sided forward step (Proposition 3.1)
+    (Y_s, L_s): x=0.3 s=1.0 mu=0.8                                 n 100000  cells 12  X2    9.71  p 0.557
+
+3. Signed skeletons, Algorithm 5 (Corollary 3.1), and radial drift (Section 4.2)
+    bridge x=0.3 y=-0.5 r=0.4, sign of Y_0.45: s alone             n  20000  cells  3  X2    1.79  p 0.408
+    bridge x=0.3 y=-0.5 r=0.4, sign of Y_0.45: 0.5, 0.2, 0.8, 0.35, then s n  20000  cells  3  X2    1.43  p 0.489
+    from x=-0.4, mu=0.7: queries at 2.0, then 1.0                  n  20000  cells 12  X2    8.49  p 0.669
+    radial drift alpha=0.9 from x=-0.4, mu=0.7: sign of Y_1        n  20000  cells  3  X2    1.39  p 0.500
+
+9 cases; smallest p-value 0.139; 0 below 0.05; Kolmogorov-Smirnov test of the p-values against the uniform law: p 0.223
+  by sampler (cases, smallest p-value):
+    Algorithm 6               4   0.139
+    Two-sided forward step    1   0.557
+    Algorithm 5               4   0.408
+Run time 35 s
