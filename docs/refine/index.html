@@ -6,50 +6,46 @@
 <title>One path, refined</title>
 <link rel="stylesheet" href="fonts.css">
 <style>
-/* the style of the zero-set page (talk/zero_set) and of the talk pictures */
+/* the website's background and text colours; the paper's colours for the pictures */
 :root {
-  --bg: #ffffff; --ink: #0c234b; --muted: #55607a; --rule: #d6dae2; --accent: #ab0520; --teal: #00808c;
-  --ghost: #b4b4b4; --violet: #804da6; --band: rgba(171, 5, 32, 0.12);
+  --bg: #d8bd96; --text: #494e52; --muted: #675648; --link: #245966; --rule: rgba(73, 78, 82, 0.35);
+  --val: #1b1b1b; --navy: #1f3a68; --query: #1f5fa8; --zero: #b03a2e; --grey: #6e6a64;
   --body: "LM", "LMM", "LMX", "Latin Modern Roman", "Computer Modern", serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0d1220; --ink: #c9d6f2; --muted: #93a0b8; --rule: #2a3550; --accent: #ff6b7f; --teal: #4cc9d4;
-          --ghost: #4b5671; --violet: #b39dff; --band: rgba(255, 107, 127, 0.16); color-scheme: dark; }
-}
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5;
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.5;
        padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); margin: 0; }
 main { max-width: 920px; margin: 0 auto; display: grid; gap: 24px; }
 header { display: grid; gap: 6px; }
-h1 { font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; }
-h2 { font-weight: 700; font-size: 1.3rem; margin: 0; }
+h1 { font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; color: var(--val); }
+h2 { font-weight: 700; font-size: 1.3rem; margin: 0; color: var(--val); }
 .lede { color: var(--muted); max-width: 68ch; margin: 0; }
 section { border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 12px; min-width: 0; }
 .def { margin: 0; max-width: 70ch; font-size: 1.02rem; }
 canvas { display: block; width: 100%; height: 470px; cursor: crosshair; touch-action: manipulation; }
 .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .ctrl label { font-size: 0.95rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.ctrl input[type=number] { font-family: var(--body); font-size: 0.95rem; width: 5.6ch; color: var(--ink); background: transparent;
+.ctrl input[type=number] { font-family: var(--body); font-size: 0.95rem; width: 5.6ch; color: var(--val); background: transparent;
   border: 1px solid var(--rule); border-radius: 4px; padding: 3px 5px; font-variant-numeric: tabular-nums; }
 .ctrl input[type=number].seed { width: 9ch; }
 .ctrl input[type=number]:disabled { color: var(--muted); }
-.ctrl input[type=checkbox] { accent-color: var(--accent); }
-button { font-family: var(--body); font-size: 0.95rem; color: var(--ink); background: transparent; border: 1px solid var(--rule);
+.ctrl input[type=checkbox] { accent-color: var(--navy); }
+button { font-family: var(--body); font-size: 0.95rem; color: var(--val); background: transparent; border: 1px solid var(--rule);
   border-radius: 4px; padding: 5px 12px; cursor: pointer; }
-button:hover { border-color: var(--accent); }
-button.on { border-color: var(--accent); color: var(--accent); }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:hover { border-color: var(--navy); }
+button.on { border-color: var(--navy); color: var(--navy); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .read { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 0.92rem; font-variant-numeric: tabular-nums; color: var(--muted); min-height: 1.4em; }
-.read b { color: var(--ink); font-weight: 400; }
-.read .acc { color: var(--accent); }
-.read .tl { color: var(--teal); }
-.msg { color: var(--accent); font-size: 0.92rem; min-height: 1.3em; margin: 0; }
+.read b { color: var(--val); font-weight: 400; }
+.read .acc { color: var(--zero); }
+.read .tl { color: var(--query); }
+.msg { color: var(--zero); font-size: 0.92rem; min-height: 1.3em; margin: 0; }
 .keys { color: var(--muted); font-size: 0.9rem; margin: 0; }
-details.more summary { cursor: pointer; color: var(--teal); font-size: 0.95rem; width: fit-content; }
+details.more summary { cursor: pointer; color: var(--link); font-size: 0.95rem; width: fit-content; }
 details.more summary:hover { text-decoration: underline; }
 details.more[open] summary { margin-bottom: 8px; }
 footer { color: var(--muted); font-size: 0.92rem; max-width: 70ch; }
 footer p { margin: 0 0 6px; }
-a { color: var(--teal); }
+a { color: var(--link); }
 code { font-family: var(--body); }
 </style>
 </head>
@@ -57,13 +53,13 @@ code { font-family: var(--body); }
 <main>
   <header>
     <h1>One path, refined</h1>
-    <p class="lede">A bridge of sticky reflected Brownian motion 𝔜 with stickiness <i>μ</i>, from <i>x</i> to <i>y</i> over [0, <i>T</i>], with local time <i>r</i> at 0 by time <i>T</i>. Click on the picture to query the path at that time. Each click draws the position <i>Y<sub>u</sub></i> and the local time <i>L<sub>u</sub></i> from their exact law given everything drawn before, from a few uniform, normal and exponential variables. No time step and no approximation enter.</p>
+    <p class="lede">Click a time <i>u</i> to draw the position and local time of a sticky reflected Brownian bridge. The bridge runs from <i>x</i> to <i>y</i> over [0, <i>T</i>], with stickiness <i>μ</i> and terminal local time <i>r</i>. Each query uses the exact conditional law given the recorded values. See also <a href="../zero-set/">the zero set and its local time</a> and <a href="../drift/">constant drift</a>.</p>
   </header>
 
   <section aria-labelledby="h-path">
-    <h2 id="h-path">The skeleton</h2>
+    <h2 id="h-path">The sampled path</h2>
     <details class="more"><summary>What the picture shows</summary>
-      <p class="def">The sampler keeps a skeleton of the path, the times it has queried with the position and the local time at each, together with the zeros it has drawn. Between two recorded times the local time either stays constant, and then the path is a Bessel(3) bridge away from 0, or it grows, and then both ends sit at 0. The red bars mark the intervals where it grows. They hold the zero set of the path, and their total length decreases to its Lebesgue measure <i>μr</i> as the skeleton grows. A query in a red bar that lands above 0 also draws the start and the end of its excursion, so the new excursion leaves the red at once.</p>
+    <p class="def">Red marks intervals where local time increases between the recorded endpoints. Both endpoints are zeros. If a query there finds a positive value, the sampler draws the two zeros bounding its excursion and removes that excursion from red. Within each recorded excursion we refine a Bessel(3) bridge. As the query times become dense, the total red length decreases to <i>μr</i>, the time spent at zero.</p>
     </details>
     <canvas id="cv" aria-label="The path above and its local time below; click to query the path"></canvas>
     <div class="read" id="read"></div>
@@ -89,12 +85,13 @@ code { font-family: var(--body); }
       <button id="b-same">Same seed</button>
     </div>
     <p class="msg" id="msg"></p>
-    <p class="def">The ends must satisfy <i>μr</i> &lt; <i>T</i>, and <i>r</i> = 0 needs <i>x</i> + <i>y</i> &gt; 0. With the box ticked, the page first draws <i>r</i> from the law of the local time given the two positions, by a sampler that is not in the paper, and the picture is then a bridge given positions only. The seed and the sequence of queries fix the path, so the same seed and the same clicks give the same picture.</p>
+    <p class="def">Choose <i>μr</i> &lt; <i>T</i>. For <i>r</i> = 0, at least one endpoint must be positive. To condition on the positions alone, select “draw <i>r</i> given <i>x</i> and <i>y</i>.” Algorithm 4 of the <a href="https://github.com/chris-mount-60/sticky-bm-bridges/blob/main/paper/exact-bridges-sticky-bm-constant-drift.pdf">companion note</a> draws <i>r</i> once for the whole bridge. The same seed and query sequence reproduce the path.</p>
     <p class="keys">Keys 1 (random query), U (undo), N (new path).</p>
   </section>
 
   <footer>
-    <p>The samplers of Algorithms 1 to 3 are a line-by-line port to JavaScript of <code>code/sticky_bridge.py</code>, the code of the paper (sampler.js). The sampler behind the box above is in neither the paper nor that code. C. Mount and I. Fatkullin, <i>Exact bridges for sticky reflected Brownian motion</i>, arXiv (to appear).</p>
+    <p>The <a href="https://github.com/chris-mount-60/sticky-bm-bridges">repository</a> contains the Python samplers for Algorithms 1–3 of the paper and Algorithm 4 of the companion note. This page uses their JavaScript versions.</p>
+    <p>C. Mount and I. Fatkullin, <a href="https://github.com/chris-mount-60/sticky-bm-bridges/blob/main/paper/exact-bridges-sticky-rbm.pdf"><i>Exact bridges for sticky reflected Brownian motion</i></a>, submitted to arXiv, 2026, and <a href="https://github.com/chris-mount-60/sticky-bm-bridges/blob/main/paper/exact-bridges-sticky-bm-constant-drift.pdf"><i>Exact bridges for sticky Brownian motion with constant drift</i></a>, companion note, 2026.</p>
   </footer>
 </main>
 
@@ -219,8 +216,8 @@ code { font-family: var(--body); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const ts = niceStep(P.T / 6);
     for (let t = 0; t <= P.T * 1.0001; t += ts) ctx.fillText(fmt(t), X(t), Yl(0) + 6);
-    ctx.save(); ctx.fillStyle = ink; ctx.font = 'italic 15px LM, "Latin Modern Roman", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Y', 6, geo.top); ctx.fillText('L', 6, geo.ly); ctx.restore();
+    ctx.save(); ctx.fillStyle = ink; ctx.font = '16px LM, LMM, LMX, "Latin Modern Roman", serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('𝔜', 6, geo.top); ctx.fillText('ℓ', 6, geo.ly); ctx.restore();
   }
   function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); }
   function fmt(v) { return Math.abs(v) < 1e-12 ? '0' : (+v.toPrecision(3)).toString(); }
@@ -228,11 +225,11 @@ code { font-family: var(--body); }
   function draw() {
     if (!P) return;
     layout();
-    const ink = css('--ink'), acc = css('--accent'), teal = css('--teal'), muted = css('--muted'), rule = css('--rule'), ghost = css('--ghost');
+    const ink = css('--navy'), val = css('--val'), acc = css('--zero'), teal = css('--query'), muted = css('--muted'), rule = css('--rule'), ghost = css('--grey');
     const n = R.s.length;
     for (let i = 0; i < n; i++) if (R.z[i] > zTop * 0.95) zTop = R.z[i] / 0.8;
     ctx.clearRect(0, 0, geo.w, geo.h);
-    axes(ink, muted, rule);
+    axes(val, muted, rule);
     // red bars: the increasing intervals, on the axis of the path and as a band under the local time
     let red = 0, nRed = 0;
     ctx.fillStyle = acc;
@@ -250,7 +247,7 @@ code { font-family: var(--body); }
     }
     ctx.stroke();
     // the local time: flat on constant intervals, unknown (dashed) across the red
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.strokeStyle = val; ctx.lineWidth = 1.4; ctx.beginPath();
     for (let i = 0; i + 1 < n; i++) if (R.a[i + 1] === R.a[i]) { ctx.moveTo(X(R.s[i]), Yl(R.a[i])); ctx.lineTo(X(R.s[i + 1]), Yl(R.a[i])); }
     ctx.stroke();
     ctx.strokeStyle = acc; ctx.setLineDash([3, 3]); ctx.beginPath();
@@ -259,7 +256,7 @@ code { font-family: var(--body); }
     // recorded points: dots while they are few, zeros in red
     const rad = n < 60 ? 3.2 : n < 400 ? 2 : 0;
     if (rad > 0) for (let i = 0; i < n; i++) {
-      ctx.fillStyle = R.z[i] === 0 ? acc : ink;
+      ctx.fillStyle = R.z[i] === 0 ? acc : val;
       ctx.beginPath(); ctx.arc(X(R.s[i]), Yp(R.z[i]), rad, 0, 2 * Math.PI); ctx.fill();
     }
     // the last query and the zeros it drew
@@ -288,13 +285,13 @@ code { font-family: var(--body); }
     let html = '';
     if (last) {
       html += `<span class="tl">last query at <i>u</i> = <b>${last.u.toFixed(4)}</b></span>` +
-        `<span><i>Y<sub>u</sub></i> = <b>${last.z.toFixed(4)}</b></span><span><i>L<sub>u</sub></i> = <b>${last.a.toFixed(4)}</b></span>` +
+        `<span>𝔜<sub><i>u</i></sub> = <b>${last.z.toFixed(4)}</b></span><span><i>ℓ<sub>u</sub></i> = <b>${last.a.toFixed(4)}</b></span>` +
         `<span>${last.kind === 'constant' ? 'a Bessel(3) bridge' : 'a middle bridge'}</span>` +
         (last.g !== null ? `<span>new excursion from <b>${last.g.toFixed(4)}</b> to <b>${last.d.toFixed(4)}</b></span>` : '');
     }
     if (hoverU !== null && R.s.length) {
       const i = Math.max(0, Math.min(R.s.length - 1, nearest(hoverU)));
-      html += `<span>nearest recorded time <b>${R.s[i].toFixed(4)}</b>, <i>Y</i> = <b>${R.z[i].toFixed(4)}</b>, <i>L</i> = <b>${R.a[i].toFixed(4)}</b></span>`;
+      html += `<span>nearest recorded time <b>${R.s[i].toFixed(4)}</b>, 𝔜 = <b>${R.z[i].toFixed(4)}</b>, <i>ℓ</i> = <b>${R.a[i].toFixed(4)}</b></span>`;
     }
     $('last').innerHTML = html;
   }
@@ -330,7 +327,6 @@ code { font-family: var(--body); }
     else return;
   });
   window.addEventListener('resize', draw);
-  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
   if (document.fonts) document.fonts.ready.then(draw);
   newPath(1);
 })();

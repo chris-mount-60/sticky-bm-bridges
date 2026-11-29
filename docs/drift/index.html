@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Brownian motion with constant drift</title>
+<link rel="stylesheet" href="../refine/fonts.css">
+<style>
+/* the website's background and text colours; the paper's colours for the pictures */
+:root {
+  --bg: #d8bd96; --text: #494e52; --muted: #675648; --link: #245966; --rule: rgba(73, 78, 82, 0.35);
+  --val: #1b1b1b; --navy: #1f3a68; --tint: #8b9bbd; --query: #1f5fa8; --zero: #b03a2e; --grey: #6e6a64;
+  --body: "LM", "LMM", "LMX", "Latin Modern Roman", "Computer Modern", serif;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.5; margin: 0;
+       padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+main { max-width: 920px; margin: 0 auto; display: grid; gap: 24px; }
+header { display: grid; gap: 6px; }
+h1 { font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; text-wrap: balance; color: var(--val); }
+h2 { font-weight: 700; font-size: 1.3rem; margin: 0; color: var(--val); }
+h3 { font-weight: 700; font-size: 1.05rem; margin: 0; color: var(--val); }
+p { margin: 0; max-width: 70ch; }
+.lede { color: var(--muted); }
+section { border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 12px; min-width: 0; }
+a { color: var(--link); }
+.eq { overflow-x: auto; overflow-y: hidden; color: var(--val); }
+.eq svg { max-width: none; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: stretch; }
+.figs { display: grid; gap: 6px; min-width: 0; }
+.figs.two { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.6fr); gap: 10px; }
+canvas { display: block; width: 100%; }
+.sliders { display: flex; gap: 6px; }
+.vs { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 4px; width: 50px; }
+.vs label { font-size: 1.05rem; color: var(--val); }
+.vs input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 26px; height: 100%; min-height: 140px; margin: 0;
+  accent-color: var(--navy); cursor: grab; }
+.vs input[type=range]:active { cursor: grabbing; }
+.vs .val { font-size: 0.88rem; font-variant-numeric: tabular-nums; color: var(--val); }
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+button { font-family: var(--body); font-size: 0.95rem; color: var(--val); background: transparent; border: 1px solid var(--rule);
+  border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+button:hover { border-color: var(--navy); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.read { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 0.92rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.read b { color: var(--val); font-weight: 400; }
+.key { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+.key.box { height: 9px; border: 0; }
+code { font-family: var(--body); }
+.note { color: var(--muted); font-size: 0.92rem; }
+footer { color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; }
+footer p { max-width: 80ch; }
+ol.refs { margin: 0; padding-left: 1.3em; display: grid; gap: 3px; max-width: 80ch; }
+@media (max-width: 640px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  .sliders { justify-content: center; height: 190px; }
+  .figs.two { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sticky Brownian motion with constant drift</h1>
+    <p class="lede">Away from zero, sticky reflected Brownian motion has constant drift <i>α</i>. By time <i>T</i> it spends <i>μℓ<sub>T</sub></i> at zero. The first figure shows how outward drift changes this time. The second shows why two drifts give the same bridge. See also <a href="../refine/">One path, refined</a> and <a href="../zero-set/">the zero set and its local time</a>.</p>
+  </header>
+
+  <section aria-labelledby="h-away">
+    <h2 id="h-away">Drifting away from 0</h2>
+    <p>Starting from <i>x</i> ≥ 0 with <i>α</i> &gt; 0, the path reaches zero with probability <i>e</i><sup>−2<i>αx</i></sup>. Given that it reaches zero, its total time there is exponential with mean <i>μ</i>/(2<i>α</i>).</p>
+    <p>Algorithm 6 draws 100 paths up to <i>T</i> = 4. Lines join the sampled positions. The histogram shows positive values of <i>μℓ<sub>T</sub></i> from independent draws. Its area is the probability of positive local time. The solid curve gives the finite-time law and the dashed curve gives the limiting law. The readout gives the mass at zero.</p>
+    <div class="panel">
+      <div class="figs">
+        <canvas id="cvP" style="height:300px" aria-label="One hundred paths of sticky reflected Brownian motion with drift away from 0"></canvas>
+        <canvas id="cvH" style="height:240px" aria-label="Histogram of the time at 0 by time T, with its exact law and the law of the total time at 0"></canvas>
+      </div>
+      <div class="sliders">
+        <div class="vs"><label for="aA"><i>α</i></label><input id="aA" type="range" min="0" max="1000" value="525"><span class="val" id="aAv"></span></div>
+        <div class="vs"><label for="mA"><i>μ</i></label><input id="mA" type="range" min="0" max="1000" value="650"><span class="val" id="mAv"></span></div>
+        <div class="vs"><label for="xA"><i>x</i></label><input id="xA" type="range" min="0" max="1000" value="150"><span class="val" id="xAv"></span></div>
+      </div>
+    </div>
+    <div class="read" id="readA"></div>
+    <div class="read"><span><span class="key box" style="background:var(--tint)"></span>sample</span>
+      <span><span class="key" style="color:var(--val)"></span>exact law at <i>T</i></span>
+      <span><span class="key" style="color:var(--grey);border-top-style:dashed"></span>law of <i>μℓ</i><sub>∞</sub></span></div>
+    <div class="ctrl"><button id="newA" type="button">New paths</button></div>
+  </section>
+
+  <section aria-labelledby="h-sym">
+    <h2 id="h-sym">Two drifts, one bridge</h2>
+    <p>Write <i>x</i> and <i>y</i> for the endpoint positions and <i>r</i> for the terminal local time. Proposition 4.1 of the companion note gives the density of the path law with drift relative to its law without drift.</p>
+    <div class="eq"><svg role="img" aria-label="D_T(y,r)~=~e^{\alpha(y-x)-\alpha^2T/2}\,e^{\kappa r},\qquad \kappa~:=~\tfrac12\mu\alpha^2-\alpha~=~\tfrac12\mu\,\alpha\,(\alpha-2/\mu)," style="vertical-align: -0.781ex;" xmlns="http://www.w3.org/2000/svg" width="68.802ex" height="3.049ex" role="img" focusable="false" viewBox="0 -1002.7 30410.6 1347.7" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-7-TEX-I-1D437" d="M287 628Q287 635 230 637Q207 637 200 638T193 647Q193 655 197 667T204 682Q206 683 403 683Q570 682 590 682T630 676Q702 659 752 597T803 431Q803 275 696 151T444 3L430 1L236 0H125H72Q48 0 41 2T33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM703 469Q703 507 692 537T666 584T629 613T590 629T555 636Q553 636 541 636T512 636T479 637H436Q392 637 386 627Q384 623 313 339T242 52Q242 48 253 48T330 47Q335 47 349 47T373 46Q499 46 581 128Q617 164 640 212T683 339T703 469Z"></path><path id="MJX-7-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="MJX-7-TEX-N-28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path><path id="MJX-7-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-7-TEX-N-2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path><path id="MJX-7-TEX-I-1D45F" d="M21 287Q22 290 23 295T28 317T38 348T53 381T73 411T99 433T132 442Q161 442 183 430T214 408T225 388Q227 382 228 382T236 389Q284 441 347 441H350Q398 441 422 400Q430 381 430 363Q430 333 417 315T391 292T366 288Q346 288 334 299T322 328Q322 376 378 392Q356 405 342 405Q286 405 239 331Q229 315 224 298T190 165Q156 25 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 114 189T154 366Q154 405 128 405Q107 405 92 377T68 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-7-TEX-N-29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path><path id="MJX-7-TEX-N-A0" d=""></path><path id="MJX-7-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="MJX-7-TEX-I-1D452" d="M39 168Q39 225 58 272T107 350T174 402T244 433T307 442H310Q355 442 388 420T421 355Q421 265 310 237Q261 224 176 223Q139 223 138 221Q138 219 132 186T125 128Q125 81 146 54T209 26T302 45T394 111Q403 121 406 121Q410 121 419 112T429 98T420 82T390 55T344 24T281 -1T205 -11Q126 -11 83 42T39 168ZM373 353Q367 405 305 405Q272 405 244 391T199 357T170 316T154 280T149 261Q149 260 169 260Q282 260 327 284T373 353Z"></path><path id="MJX-7-TEX-I-1D6FC" d="M34 156Q34 270 120 356T309 442Q379 442 421 402T478 304Q484 275 485 237V208Q534 282 560 374Q564 388 566 390T582 393Q603 393 603 385Q603 376 594 346T558 261T497 161L486 147L487 123Q489 67 495 47T514 26Q528 28 540 37T557 60Q559 67 562 68T577 70Q597 70 597 62Q597 56 591 43Q579 19 556 5T512 -10H505Q438 -10 414 62L411 69L400 61Q390 53 370 41T325 18T267 -2T203 -11Q124 -11 79 39T34 156ZM208 26Q257 26 306 47T379 90L403 112Q401 255 396 290Q382 405 304 405Q235 405 183 332Q156 292 139 224T121 120Q121 71 146 49T208 26Z"></path><path id="MJX-7-TEX-N-2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path><path id="MJX-7-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="MJX-7-TEX-N-32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path><path id="MJX-7-TEX-N-2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path><path id="MJX-7-TEX-I-1D705" d="M83 -11Q70 -11 62 -4T51 8T49 17Q49 30 96 217T147 414Q160 442 193 442Q205 441 213 435T223 422T225 412Q225 401 208 337L192 270Q193 269 208 277T235 292Q252 304 306 349T396 412T467 431Q489 431 500 420T512 391Q512 366 494 347T449 327Q430 327 418 338T405 368Q405 370 407 380L397 375Q368 360 315 315L253 266L240 257H245Q262 257 300 251T366 230Q422 203 422 150Q422 140 417 114T411 67Q411 26 437 26Q484 26 513 137Q516 149 519 151T535 153Q554 153 554 144Q554 121 527 64T457 -7Q447 -10 431 -10Q386 -10 360 17T333 90Q333 108 336 122T339 146Q339 170 320 186T271 209T222 218T185 221H180L155 122Q129 22 126 16Q113 -11 83 -11Z"></path><path id="MJX-7-TEX-N-3A" d="M78 370Q78 394 95 412T138 430Q162 430 180 414T199 371Q199 346 182 328T139 310T96 327T78 370ZM78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z"></path><path id="MJX-7-TEX-N-31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path><path id="MJX-7-TEX-I-1D707" d="M58 -216Q44 -216 34 -208T23 -186Q23 -176 96 116T173 414Q186 442 219 442Q231 441 239 435T249 423T251 413Q251 401 220 279T187 142Q185 131 185 107V99Q185 26 252 26Q261 26 270 27T287 31T302 38T315 45T327 55T338 65T348 77T356 88T365 100L372 110L408 253Q444 395 448 404Q461 431 491 431Q504 431 512 424T523 412T525 402L449 84Q448 79 448 68Q448 43 455 35T476 26Q485 27 496 35Q517 55 537 131Q543 151 547 152Q549 153 557 153H561Q580 153 580 144Q580 138 575 117T555 63T523 13Q510 0 491 -8Q483 -10 467 -10Q446 -10 429 -4T402 11T385 29T376 44T374 51L368 45Q362 39 350 30T324 12T288 -4T246 -11Q199 -11 153 12L129 -85Q108 -167 104 -180T92 -202Q76 -216 58 -216Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><use data-c="1D437" xlink:href="#MJX-7-TEX-I-1D437"></use></g><g data-mml-node="mi" transform="translate(861,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-7-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(1408.8,0)"><use data-c="28" xlink:href="#MJX-7-TEX-N-28"></use></g><g data-mml-node="mi" transform="translate(1797.8,0)"><use data-c="1D466" xlink:href="#MJX-7-TEX-I-1D466"></use></g><g data-mml-node="mo" transform="translate(2287.8,0)"><use data-c="2C" xlink:href="#MJX-7-TEX-N-2C"></use></g><g data-mml-node="mi" transform="translate(2732.5,0)"><use data-c="1D45F" xlink:href="#MJX-7-TEX-I-1D45F"></use></g><g data-mml-node="mo" transform="translate(3183.5,0)"><use data-c="29" xlink:href="#MJX-7-TEX-N-29"></use></g><g data-mml-node="mtext" transform="translate(3572.5,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="mo" transform="translate(4100.2,0)"><use data-c="3D" xlink:href="#MJX-7-TEX-N-3D"></use></g><g data-mml-node="mtext" transform="translate(5156,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="msup" transform="translate(5406,0)"><g data-mml-node="mi"><use data-c="1D452" xlink:href="#MJX-7-TEX-I-1D452"></use></g><g data-mml-node="TeXAtom" transform="translate(499,413) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mo" transform="translate(640,0)"><use data-c="28" xlink:href="#MJX-7-TEX-N-28"></use></g><g data-mml-node="mi" transform="translate(1029,0)"><use data-c="1D466" xlink:href="#MJX-7-TEX-I-1D466"></use></g><g data-mml-node="mo" transform="translate(1519,0)"><use data-c="2212" xlink:href="#MJX-7-TEX-N-2212"></use></g><g data-mml-node="mi" transform="translate(2297,0)"><use data-c="1D465" xlink:href="#MJX-7-TEX-I-1D465"></use></g><g data-mml-node="mo" transform="translate(2869,0)"><use data-c="29" xlink:href="#MJX-7-TEX-N-29"></use></g><g data-mml-node="mo" transform="translate(3258,0)"><use data-c="2212" xlink:href="#MJX-7-TEX-N-2212"></use></g><g data-mml-node="msup" transform="translate(4036,0)"><g data-mml-node="mi"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mn" transform="translate(673,363) scale(0.707)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g></g><g data-mml-node="mi" transform="translate(5112.6,0)"><use data-c="1D447" xlink:href="#MJX-7-TEX-I-1D447"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(5816.6,0)"><g data-mml-node="mo"><use data-c="2F" xlink:href="#MJX-7-TEX-N-2F"></use></g></g><g data-mml-node="mn" transform="translate(6316.6,0)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g></g></g><g data-mml-node="mstyle" transform="translate(10775.1,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msup" transform="translate(10942.1,0)"><g data-mml-node="mi"><use data-c="1D452" xlink:href="#MJX-7-TEX-I-1D452"></use></g><g data-mml-node="TeXAtom" transform="translate(499,413) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D705" xlink:href="#MJX-7-TEX-I-1D705"></use></g><g data-mml-node="mi" transform="translate(576,0)"><use data-c="1D45F" xlink:href="#MJX-7-TEX-I-1D45F"></use></g></g></g><g data-mml-node="mo" transform="translate(12217.3,0)"><use data-c="2C" xlink:href="#MJX-7-TEX-N-2C"></use></g><g data-mml-node="mstyle" transform="translate(12495.3,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="mi" transform="translate(14661.9,0)"><use data-c="1D705" xlink:href="#MJX-7-TEX-I-1D705"></use></g><g data-mml-node="mtext" transform="translate(15237.9,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="mo" transform="translate(15765.7,0)"><g data-mml-node="text"><use data-c="3A" xlink:href="#MJX-7-TEX-N-3A"></use></g><g data-mml-node="text" transform="translate(278,0)"><use data-c="3D" xlink:href="#MJX-7-TEX-N-3D"></use></g></g><g data-mml-node="mtext" transform="translate(17099.5,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="mstyle" transform="translate(17349.5,0)"><g data-mml-node="mfrac"><g data-mml-node="mn" transform="translate(220,394) scale(0.707)"><use data-c="31" xlink:href="#MJX-7-TEX-N-31"></use></g><g data-mml-node="mn" transform="translate(220,-345) scale(0.707)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g><rect width="553.6" height="60" x="120" y="220"></rect></g></g><g data-mml-node="mi" transform="translate(18143,0)"><use data-c="1D707" xlink:href="#MJX-7-TEX-I-1D707"></use></g><g data-mml-node="msup" transform="translate(18746,0)"><g data-mml-node="mi"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mn" transform="translate(673,413) scale(0.707)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g></g><g data-mml-node="mo" transform="translate(20044.8,0)"><use data-c="2212" xlink:href="#MJX-7-TEX-N-2212"></use></g><g data-mml-node="mi" transform="translate(21045,0)"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mtext" transform="translate(21685,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="mo" transform="translate(22212.8,0)"><use data-c="3D" xlink:href="#MJX-7-TEX-N-3D"></use></g><g data-mml-node="mtext" transform="translate(23268.6,0)"><use data-c="A0" xlink:href="#MJX-7-TEX-N-A0"></use></g><g data-mml-node="mstyle" transform="translate(23518.6,0)"><g data-mml-node="mfrac"><g data-mml-node="mn" transform="translate(220,394) scale(0.707)"><use data-c="31" xlink:href="#MJX-7-TEX-N-31"></use></g><g data-mml-node="mn" transform="translate(220,-345) scale(0.707)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g><rect width="553.6" height="60" x="120" y="220"></rect></g></g><g data-mml-node="mi" transform="translate(24312.1,0)"><use data-c="1D707" xlink:href="#MJX-7-TEX-I-1D707"></use></g><g data-mml-node="mstyle" transform="translate(24915.1,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="mi" transform="translate(25082.1,0)"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mstyle" transform="translate(25722.1,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="mo" transform="translate(25889.1,0)"><use data-c="28" xlink:href="#MJX-7-TEX-N-28"></use></g><g data-mml-node="mi" transform="translate(26278.1,0)"><use data-c="1D6FC" xlink:href="#MJX-7-TEX-I-1D6FC"></use></g><g data-mml-node="mo" transform="translate(27140.4,0)"><use data-c="2212" xlink:href="#MJX-7-TEX-N-2212"></use></g><g data-mml-node="mn" transform="translate(28140.6,0)"><use data-c="32" xlink:href="#MJX-7-TEX-N-32"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(28640.6,0)"><g data-mml-node="mo"><use data-c="2F" xlink:href="#MJX-7-TEX-N-2F"></use></g></g><g data-mml-node="mi" transform="translate(29140.6,0)"><use data-c="1D707" xlink:href="#MJX-7-TEX-I-1D707"></use></g><g data-mml-node="mo" transform="translate(29743.6,0)"><use data-c="29" xlink:href="#MJX-7-TEX-N-29"></use></g><g data-mml-node="mo" transform="translate(30132.6,0)"><use data-c="2C" xlink:href="#MJX-7-TEX-N-2C"></use></g></g></g></svg></div>
+    <p>Given the terminal position 𝔜<sub><i>T</i></sub> = <i>y</i>, the first factor cancels. The conditional law of <i>ℓ<sub>T</sub></i> depends on <i>α</i> only through <i>κ</i>.</p>
+    <div class="eq"><svg role="img" aria-label="\mathbb P^{\alpha}_{x}\{\ell_T\in\mathrm dr\mid\mathfrak Y_T=y\}~=~\frac{e^{\kappa r}\,\mathbb P_{x}\{\ell_T\in\mathrm dr\mid\mathfrak Y_T=y\}}{\mathbb E_{x}\big[e^{\kappa\ell_T}\,\big|\,\mathfrak Y_T=y\big]}." style="vertical-align: -2.624ex;" xmlns="http://www.w3.org/2000/svg" width="51.664ex" height="5.928ex" role="img" focusable="false" viewBox="0 -1460 22835.3 2620" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-8-TEX-D-2119" d="M16 666Q16 675 28 683H195Q334 683 370 682T437 672Q511 657 554 611T597 495Q597 343 404 309Q402 308 401 308Q381 303 319 303H261V181Q261 157 262 120Q262 60 267 50T304 36Q310 35 313 35Q352 35 352 17Q352 10 346 3L339 -1H28Q16 5 16 16Q16 35 53 35Q68 36 75 37T87 42T95 52Q98 61 98 341T95 630Q91 640 83 643T53 648Q16 648 16 666ZM235 35Q228 46 227 84Q226 129 226 337V621L230 635L237 648H128Q128 647 133 632Q136 620 136 341Q136 64 133 50L128 35H235ZM301 341H313Q339 341 354 344T389 362T417 410T426 498Q426 586 401 616T322 647Q301 647 293 643Q271 637 264 621Q261 617 261 479V341H301ZM429 350Q431 350 443 353T476 367T515 391T548 432T562 490Q562 550 524 592Q507 607 484 619Q481 621 448 635L433 639L439 621Q462 578 462 506Q462 448 454 413T437 366T428 350H429Z"></path><path id="MJX-8-TEX-I-1D6FC" d="M34 156Q34 270 120 356T309 442Q379 442 421 402T478 304Q484 275 485 237V208Q534 282 560 374Q564 388 566 390T582 393Q603 393 603 385Q603 376 594 346T558 261T497 161L486 147L487 123Q489 67 495 47T514 26Q528 28 540 37T557 60Q559 67 562 68T577 70Q597 70 597 62Q597 56 591 43Q579 19 556 5T512 -10H505Q438 -10 414 62L411 69L400 61Q390 53 370 41T325 18T267 -2T203 -11Q124 -11 79 39T34 156ZM208 26Q257 26 306 47T379 90L403 112Q401 255 396 290Q382 405 304 405Q235 405 183 332Q156 292 139 224T121 120Q121 71 146 49T208 26Z"></path><path id="MJX-8-TEX-I-1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path><path id="MJX-8-TEX-N-7B" d="M434 -231Q434 -244 428 -250H410Q281 -250 230 -184Q225 -177 222 -172T217 -161T213 -148T211 -133T210 -111T209 -84T209 -47T209 0Q209 21 209 53Q208 142 204 153Q203 154 203 155Q189 191 153 211T82 231Q71 231 68 234T65 250T68 266T82 269Q116 269 152 289T203 345Q208 356 208 377T209 529V579Q209 634 215 656T244 698Q270 724 324 740Q361 748 377 749Q379 749 390 749T408 750H428Q434 744 434 732Q434 719 431 716Q429 713 415 713Q362 710 332 689T296 647Q291 634 291 499V417Q291 370 288 353T271 314Q240 271 184 255L170 250L184 245Q202 239 220 230T262 196T290 137Q291 131 291 1Q291 -134 296 -147Q306 -174 339 -192T415 -213Q429 -213 431 -216Q434 -219 434 -231Z"></path><path id="MJX-8-TEX-I-2113" d="M345 104T349 104T361 95T369 80T352 59Q268 -20 206 -20Q170 -20 146 3T113 53T99 104L94 129Q94 130 79 116T48 86T28 70Q22 70 15 79T7 94Q7 98 12 103T58 147L91 179V185Q91 186 91 191T92 200Q92 282 128 400T223 612T336 705Q397 705 397 636V627Q397 453 194 233Q185 223 180 218T174 211T171 208T165 201L163 186Q159 142 159 123Q159 17 208 17Q228 17 253 30T293 56T335 94Q345 104 349 104ZM360 634Q360 655 354 661T336 668Q328 668 322 666T302 645T272 592Q252 547 229 467T192 330L179 273Q179 272 186 280T204 300T221 322Q327 453 355 590Q360 612 360 634Z"></path><path id="MJX-8-TEX-I-1D447" d="M40 437Q21 437 21 445Q21 450 37 501T71 602L88 651Q93 669 101 677H569H659Q691 677 697 676T704 667Q704 661 687 553T668 444Q668 437 649 437Q640 437 637 437T631 442L629 445Q629 451 635 490T641 551Q641 586 628 604T573 629Q568 630 515 631Q469 631 457 630T439 622Q438 621 368 343T298 60Q298 48 386 46Q418 46 427 45T436 36Q436 31 433 22Q429 4 424 1L422 0Q419 0 415 0Q410 0 363 1T228 2Q99 2 64 0H49Q43 6 43 9T45 27Q49 40 55 46H83H94Q174 46 189 55Q190 56 191 56Q196 59 201 76T241 233Q258 301 269 344Q339 619 339 625Q339 630 310 630H279Q212 630 191 624Q146 614 121 583T67 467Q60 445 57 441T43 437H40Z"></path><path id="MJX-8-TEX-N-2208" d="M84 250Q84 372 166 450T360 539Q361 539 377 539T419 540T469 540H568Q583 532 583 520Q583 511 570 501L466 500Q355 499 329 494Q280 482 242 458T183 409T147 354T129 306T124 272V270H568Q583 262 583 250T568 230H124V228Q124 207 134 177T167 112T231 48T328 7Q355 1 466 0H570Q583 -10 583 -20Q583 -32 568 -40H471Q464 -40 446 -40T417 -41Q262 -41 172 45Q84 127 84 250Z"></path><path id="MJX-8-TEX-N-64" d="M376 495Q376 511 376 535T377 568Q377 613 367 624T316 637H298V660Q298 683 300 683L310 684Q320 685 339 686T376 688Q393 689 413 690T443 693T454 694H457V390Q457 84 458 81Q461 61 472 55T517 46H535V0Q533 0 459 -5T380 -11H373V44L365 37Q307 -11 235 -11Q158 -11 96 50T34 215Q34 315 97 378T244 442Q319 442 376 393V495ZM373 342Q328 405 260 405Q211 405 173 369Q146 341 139 305T131 211Q131 155 138 120T173 59Q203 26 251 26Q322 26 373 103V342Z"></path><path id="MJX-8-TEX-I-1D45F" d="M21 287Q22 290 23 295T28 317T38 348T53 381T73 411T99 433T132 442Q161 442 183 430T214 408T225 388Q227 382 228 382T236 389Q284 441 347 441H350Q398 441 422 400Q430 381 430 363Q430 333 417 315T391 292T366 288Q346 288 334 299T322 328Q322 376 378 392Q356 405 342 405Q286 405 239 331Q229 315 224 298T190 165Q156 25 151 16Q138 -11 108 -11Q95 -11 87 -5T76 7T74 17Q74 30 114 189T154 366Q154 405 128 405Q107 405 92 377T68 316T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-8-TEX-N-2223" d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path><path id="MJX-8-TEX-F-1D51C" d="M123 345Q123 358 75 415T27 496Q27 533 63 578T121 639Q181 685 256 685Q305 685 332 676T384 635Q419 588 425 542Q468 585 526 628T618 686Q632 667 658 645T704 609T724 594Q740 512 740 385V375V361Q740 128 682 -3Q656 -64 554 -141T361 -218Q319 -218 287 -203T243 -173T230 -150Q230 -148 267 -109L304 -69Q311 -115 341 -142T411 -170Q474 -170 534 -119T624 11Q660 111 660 312Q660 447 633 528L612 549Q578 583 552 596L543 601L528 592Q501 574 483 558Q454 528 436 494L431 484V473Q431 330 376 230Q366 213 359 206T306 159L250 112Q278 105 327 82T399 58Q421 58 440 69T471 92T484 104H485L493 90L480 73Q453 39 429 13Q393 -22 372 -22Q342 -22 260 15T153 53Q97 53 48 -16L38 5Q46 22 74 54T128 108L143 122H155Q226 127 275 168Q352 236 352 399Q352 501 309 564T197 628Q156 628 129 607T102 553Q102 517 147 463T192 383Q192 323 75 250L59 266Q123 314 123 345Z"></path><path id="MJX-8-TEX-N-3D" d="M56 347Q56 360 70 367H707Q722 359 722 347Q722 336 708 328L390 327H72Q56 332 56 347ZM56 153Q56 168 72 173H708Q722 163 722 153Q722 140 707 133H70Q56 140 56 153Z"></path><path id="MJX-8-TEX-I-1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path><path id="MJX-8-TEX-N-7D" d="M65 731Q65 745 68 747T88 750Q171 750 216 725T279 670Q288 649 289 635T291 501Q292 362 293 357Q306 312 345 291T417 269Q428 269 431 266T434 250T431 234T417 231Q380 231 345 210T298 157Q293 143 292 121T291 -28V-79Q291 -134 285 -156T256 -198Q202 -250 89 -250Q71 -250 68 -247T65 -230Q65 -224 65 -223T66 -218T69 -214T77 -213Q91 -213 108 -210T146 -200T183 -177T207 -139Q208 -134 209 3L210 139Q223 196 280 230Q315 247 330 250Q305 257 280 270Q225 304 212 352L210 362L209 498Q208 635 207 640Q195 680 154 696T77 713Q68 713 67 716T65 731Z"></path><path id="MJX-8-TEX-N-A0" d=""></path><path id="MJX-8-TEX-I-1D452" d="M39 168Q39 225 58 272T107 350T174 402T244 433T307 442H310Q355 442 388 420T421 355Q421 265 310 237Q261 224 176 223Q139 223 138 221Q138 219 132 186T125 128Q125 81 146 54T209 26T302 45T394 111Q403 121 406 121Q410 121 419 112T429 98T420 82T390 55T344 24T281 -1T205 -11Q126 -11 83 42T39 168ZM373 353Q367 405 305 405Q272 405 244 391T199 357T170 316T154 280T149 261Q149 260 169 260Q282 260 327 284T373 353Z"></path><path id="MJX-8-TEX-I-1D705" d="M83 -11Q70 -11 62 -4T51 8T49 17Q49 30 96 217T147 414Q160 442 193 442Q205 441 213 435T223 422T225 412Q225 401 208 337L192 270Q193 269 208 277T235 292Q252 304 306 349T396 412T467 431Q489 431 500 420T512 391Q512 366 494 347T449 327Q430 327 418 338T405 368Q405 370 407 380L397 375Q368 360 315 315L253 266L240 257H245Q262 257 300 251T366 230Q422 203 422 150Q422 140 417 114T411 67Q411 26 437 26Q484 26 513 137Q516 149 519 151T535 153Q554 153 554 144Q554 121 527 64T457 -7Q447 -10 431 -10Q386 -10 360 17T333 90Q333 108 336 122T339 146Q339 170 320 186T271 209T222 218T185 221H180L155 122Q129 22 126 16Q113 -11 83 -11Z"></path><path id="MJX-8-TEX-D-1D53C" d="M12 666Q12 675 24 683H582Q590 680 593 672V588Q593 514 591 502T575 490Q567 490 563 495T555 517Q552 556 517 590Q486 623 445 634T340 648H282Q266 636 264 620T260 492V370H277Q329 375 358 391T404 439Q420 480 420 506Q420 529 436 529Q445 529 451 521Q455 517 455 361Q455 333 455 298T456 253Q456 217 453 207T437 197Q420 196 420 217Q420 240 406 270Q377 328 284 335H260V201Q261 174 261 134Q262 73 264 61T278 38Q281 36 282 35H331Q400 35 449 50Q571 93 602 179Q605 203 622 203Q629 203 634 197T640 183Q638 181 624 95T604 3L600 -1H24Q12 5 12 16Q12 35 51 35Q92 38 97 52Q102 60 102 341T97 632Q91 645 51 648Q12 648 12 666ZM137 341Q137 131 136 89T130 37Q129 36 129 35H235Q233 41 231 48L226 61V623L231 635L235 648H129Q132 641 133 638T135 603T137 517T137 341ZM557 603V648H504Q504 646 515 639Q527 634 542 619L557 603ZM420 317V397L406 383Q394 370 380 363L366 355Q373 350 382 346Q400 333 409 328L420 317ZM582 61L586 88Q585 88 582 83Q557 61 526 46L511 37L542 35H577Q577 36 578 39T580 49T582 61Z"></path><path id="MJX-8-TEX-SO-5B" d="M202 -349V850H394V810H242V-309H394V-349H202Z"></path><path id="MJX-8-TEX-S4-2223" d="M139 -249H137Q125 -249 119 -235V251L120 737Q130 750 139 750Q152 750 159 735V-235Q151 -249 141 -249H139Z"></path><path id="MJX-8-TEX-SO-5D" d="M22 810V850H214V-349H22V-309H174V810H22Z"></path><path id="MJX-8-TEX-N-2E" d="M78 60Q78 84 95 102T138 120Q162 120 180 104T199 61Q199 36 182 18T139 0T96 17T78 60Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msubsup"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="2119" xlink:href="#MJX-8-TEX-D-2119"></use></g></g><g data-mml-node="TeXAtom" transform="translate(644,413) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D6FC" xlink:href="#MJX-8-TEX-I-1D6FC"></use></g></g><g data-mml-node="TeXAtom" transform="translate(644,-247) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D465" xlink:href="#MJX-8-TEX-I-1D465"></use></g></g></g><g data-mml-node="mo" transform="translate(1146.5,0)"><use data-c="7B" xlink:href="#MJX-8-TEX-N-7B"></use></g><g data-mml-node="msub" transform="translate(1646.5,0)"><g data-mml-node="mi"><use data-c="2113" xlink:href="#MJX-8-TEX-I-2113"></use></g><g data-mml-node="mi" transform="translate(450,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(2922.1,0)"><use data-c="2208" xlink:href="#MJX-8-TEX-N-2208"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(3866.9,0)"><g data-mml-node="mi"><use data-c="64" xlink:href="#MJX-8-TEX-N-64"></use></g></g><g data-mml-node="mi" transform="translate(4422.9,0)"><use data-c="1D45F" xlink:href="#MJX-8-TEX-I-1D45F"></use></g><g data-mml-node="mo" transform="translate(5151.7,0)"><use data-c="2223" xlink:href="#MJX-8-TEX-N-2223"></use></g><g data-mml-node="msub" transform="translate(5707.5,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D51C" xlink:href="#MJX-8-TEX-F-1D51C"></use></g></g><g data-mml-node="mi" transform="translate(866,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(7399,0)"><use data-c="3D" xlink:href="#MJX-8-TEX-N-3D"></use></g><g data-mml-node="mi" transform="translate(8454.8,0)"><use data-c="1D466" xlink:href="#MJX-8-TEX-I-1D466"></use></g><g data-mml-node="mo" transform="translate(8944.8,0)"><use data-c="7D" xlink:href="#MJX-8-TEX-N-7D"></use></g><g data-mml-node="mtext" transform="translate(9444.8,0)"><use data-c="A0" xlink:href="#MJX-8-TEX-N-A0"></use></g><g data-mml-node="mo" transform="translate(9972.6,0)"><use data-c="3D" xlink:href="#MJX-8-TEX-N-3D"></use></g><g data-mml-node="mtext" transform="translate(11028.4,0)"><use data-c="A0" xlink:href="#MJX-8-TEX-N-A0"></use></g><g data-mml-node="mfrac" transform="translate(11278.4,0)"><g data-mml-node="mrow" transform="translate(220,710)"><g data-mml-node="msup"><g data-mml-node="mi"><use data-c="1D452" xlink:href="#MJX-8-TEX-I-1D452"></use></g><g data-mml-node="TeXAtom" transform="translate(499,363) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D705" xlink:href="#MJX-8-TEX-I-1D705"></use></g><g data-mml-node="mi" transform="translate(576,0)"><use data-c="1D45F" xlink:href="#MJX-8-TEX-I-1D45F"></use></g></g></g><g data-mml-node="mstyle" transform="translate(1275.2,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msub" transform="translate(1442.2,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="2119" xlink:href="#MJX-8-TEX-D-2119"></use></g></g><g data-mml-node="TeXAtom" transform="translate(644,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D465" xlink:href="#MJX-8-TEX-I-1D465"></use></g></g></g><g data-mml-node="mo" transform="translate(2540.7,0)"><use data-c="7B" xlink:href="#MJX-8-TEX-N-7B"></use></g><g data-mml-node="msub" transform="translate(3040.7,0)"><g data-mml-node="mi"><use data-c="2113" xlink:href="#MJX-8-TEX-I-2113"></use></g><g data-mml-node="mi" transform="translate(450,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(4316.2,0)"><use data-c="2208" xlink:href="#MJX-8-TEX-N-2208"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(5261,0)"><g data-mml-node="mi"><use data-c="64" xlink:href="#MJX-8-TEX-N-64"></use></g></g><g data-mml-node="mi" transform="translate(5817,0)"><use data-c="1D45F" xlink:href="#MJX-8-TEX-I-1D45F"></use></g><g data-mml-node="mo" transform="translate(6545.8,0)"><use data-c="2223" xlink:href="#MJX-8-TEX-N-2223"></use></g><g data-mml-node="msub" transform="translate(7101.6,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D51C" xlink:href="#MJX-8-TEX-F-1D51C"></use></g></g><g data-mml-node="mi" transform="translate(866,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(8793.2,0)"><use data-c="3D" xlink:href="#MJX-8-TEX-N-3D"></use></g><g data-mml-node="mi" transform="translate(9848.9,0)"><use data-c="1D466" xlink:href="#MJX-8-TEX-I-1D466"></use></g><g data-mml-node="mo" transform="translate(10338.9,0)"><use data-c="7D" xlink:href="#MJX-8-TEX-N-7D"></use></g></g><g data-mml-node="mrow" transform="translate(1862.1,-810)"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D53C" xlink:href="#MJX-8-TEX-D-1D53C"></use></g></g><g data-mml-node="TeXAtom" transform="translate(700,-150) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D465" xlink:href="#MJX-8-TEX-I-1D465"></use></g></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(1154.5,0)"><g data-mml-node="mo" transform="translate(0 -0.5)"><use data-c="5B" xlink:href="#MJX-8-TEX-SO-5B"></use></g></g><g data-mml-node="msup" transform="translate(1571.5,0)"><g data-mml-node="mi"><use data-c="1D452" xlink:href="#MJX-8-TEX-I-1D452"></use></g><g data-mml-node="TeXAtom" transform="translate(499,289) scale(0.707)" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D705" xlink:href="#MJX-8-TEX-I-1D705"></use></g><g data-mml-node="msub" transform="translate(576,0)"><g data-mml-node="mi"><use data-c="2113" xlink:href="#MJX-8-TEX-I-2113"></use></g><g data-mml-node="mi" transform="translate(450,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g></g></g><g data-mml-node="mstyle" transform="translate(3233.3,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(3400.3,0)"><g data-mml-node="mo"><svg width="278" height="1200" y="-350" x="27.5" viewBox="0 -148.6 278 1200"><use data-c="2223" xlink:href="#MJX-8-TEX-S4-2223" transform="scale(1,1.802)"></use></svg></g></g><g data-mml-node="mstyle" transform="translate(3733.3,0)"><g data-mml-node="mspace"></g></g><g data-mml-node="msub" transform="translate(3900.3,0)"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><use data-c="1D51C" xlink:href="#MJX-8-TEX-F-1D51C"></use></g></g><g data-mml-node="mi" transform="translate(866,-150) scale(0.707)"><use data-c="1D447" xlink:href="#MJX-8-TEX-I-1D447"></use></g></g><g data-mml-node="mo" transform="translate(5591.9,0)"><use data-c="3D" xlink:href="#MJX-8-TEX-N-3D"></use></g><g data-mml-node="mi" transform="translate(6647.7,0)"><use data-c="1D466" xlink:href="#MJX-8-TEX-I-1D466"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(7137.7,0)"><g data-mml-node="mo" transform="translate(0 -0.5)"><use data-c="5D" xlink:href="#MJX-8-TEX-SO-5D"></use></g></g></g><rect width="11038.9" height="60" x="120" y="220"></rect></g><g data-mml-node="mo" transform="translate(22557.3,0)"><use data-c="2E" xlink:href="#MJX-8-TEX-N-2E"></use></g></g></g></svg></div>
+    <p>The drifts <i>α</i> and 2/<i>μ</i> − <i>α</i> give the same <i>κ</i>. Given both position and local time, the bridge law is independent of drift (Corollary 4.2). Thus these two drifts give the same bridge given the endpoint positions alone. In particular, 0 and 2/<i>μ</i> give the driftless bridge.</p>
+    <p>The parabola marks the two drifts. For <i>T</i> = 1, the histograms compare their time at zero given the same endpoints. The solid curve gives their common density on positive values. The dashed curve gives the density without drift. When both endpoints are positive, the readout gives the atom at zero.</p>
+    <div class="panel">
+      <div class="figs two">
+        <canvas id="cvK" style="height:300px" aria-label="The parabola kappa against alpha, with the chosen drift and its partner"></canvas>
+        <canvas id="cvL" style="height:300px" aria-label="The law of the time at 0 given the endpoint position, at both drifts"></canvas>
+      </div>
+      <div class="sliders">
+        <div class="vs"><label for="aB"><i>α</i></label><input id="aB" type="range" min="0" max="1000" value="400"><span class="val" id="aBv"></span></div>
+        <div class="vs"><label for="mB"><i>μ</i></label><input id="mB" type="range" min="0" max="1000" value="500"><span class="val" id="mBv"></span></div>
+        <div class="vs"><label for="xB"><i>x</i></label><input id="xB" type="range" min="0" max="1000" value="200"><span class="val" id="xBv"></span></div>
+        <div class="vs"><label for="yB"><i>y</i></label><input id="yB" type="range" min="0" max="1000" value="133"><span class="val" id="yBv"></span></div>
+      </div>
+    </div>
+    <div class="read" id="readB"></div>
+    <div class="read"><span><span class="key" style="color:var(--val)"></span>exact density</span>
+      <span><span class="key box" style="background:var(--tint)"></span>draws at <i>α</i></span>
+      <span><span class="key" style="color:var(--query)"></span>draws at 2/<i>μ</i> − <i>α</i></span>
+      <span><span class="key" style="color:var(--grey);border-top-style:dashed"></span>without drift</span></div>
+    <div class="ctrl"><button id="newB" type="button">New draws</button></div>
+  </section>
+
+  <footer>
+    <p>The <a href="https://github.com/chris-mount-60/sticky-bm-bridges">repository</a> contains the samplers. The JavaScript uses the MIT License. The text and figures use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+    <ol class="refs">
+      <li>C. Mount and I. Fatkullin. <a href="https://github.com/chris-mount-60/sticky-bm-bridges/blob/main/paper/exact-bridges-sticky-rbm.pdf">Exact bridges for sticky reflected Brownian motion</a>. Submitted to arXiv, 2026. [P]</li>
+      <li>C. Mount and I. Fatkullin. <a href="https://github.com/chris-mount-60/sticky-bm-bridges/blob/main/paper/exact-bridges-sticky-bm-constant-drift.pdf">Exact bridges for sticky Brownian motion with constant drift</a>. Companion note, 2026.</li>
+    </ol>
+  </footer>
+</main>
+
+<script>
+/* Exact samplers with constant drift, from the companion note (Section 4): a port to JavaScript of passage_tail,
+   drift_tail, drift_position, _no_zero, forward_drift (Algorithm 6) and local_time_given_positions_drift
+   (Proposition 4.2) in note_code/sticky_note.py, with makeRng copied from refine/sampler.js.
+   erfcx uses the rational approximations of the Cephes library (S. L. Moshier), as in SciPy. */
+(function (root) {
+  'use strict';
+  // makeRng of refine/sampler.js: xoshiro128** seeded by splitmix32
+  function makeRng(seed) {
+    // xoshiro128** seeded by splitmix32; uniform() returns a double in (0, 1) with 53 random bits.
+    let x = seed >>> 0;
+    function splitmix() {
+      x = (x + 0x9e3779b9) >>> 0;
+      let z = x;
+      z = Math.imul(z ^ (z >>> 16), 0x85ebca6b) >>> 0;
+      z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 0;
+      return (z ^ (z >>> 16)) >>> 0;
+    }
+    let s0 = splitmix(), s1 = splitmix(), s2 = splitmix(), s3 = splitmix();
+    function next() {
+      const r = Math.imul(rotl(Math.imul(s1, 5) >>> 0, 7), 9) >>> 0;
+      const t = (s1 << 9) >>> 0;
+      s2 ^= s0; s3 ^= s1; s1 ^= s2; s0 ^= s3; s2 ^= t; s3 = rotl(s3, 11);
+      s0 >>>= 0; s1 >>>= 0; s2 >>>= 0; s3 >>>= 0;
+      return r;
+    }
+    function rotl(v, k) { return ((v << k) | (v >>> (32 - k))) >>> 0; }
+    function uniform() {
+      const hi = next() >>> 5, lo = next() >>> 6;                // 27 + 26 = 53 bits
+      return (hi * 67108864 + lo + 0.5) / 9007199254740992;       // strictly inside (0, 1)
+    }
+    let spare = null;
+    function normal() {
+      if (spare !== null) { const v = spare; spare = null; return v; }
+      const u = uniform(), v = uniform();
+      const r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
+      spare = r * Math.sin(th);
+      return r * Math.cos(th);
+    }
+    function exponential() { return -Math.log(uniform()); }
+    return { random: uniform, standard_normal: normal, exponential: exponential };
+  }
+
+  const SQRT2 = Math.SQRT2, SQRTPI = Math.sqrt(Math.PI), G0 = 1 / Math.sqrt(2 * Math.PI);
+
+  const P = [2.46196981473530512524E-10, 5.64189564831068821977E-1, 7.46321056442269912687E0, 4.86371970985681366614E1,
+    1.96520832956077098242E2, 5.26445194995477358631E2, 9.34528527171957607540E2, 1.02755188689515710272E3,
+    5.57535335369399327526E2];
+  const Q = [1, 1.32281951154744992508E1, 8.67072140885989742329E1, 3.54937778887819891062E2, 9.75708501743205489753E2,
+    1.82390916687909736289E3, 2.24633760818710981792E3, 1.65666309194161350182E3, 5.57535340817727675546E2];
+  const R = [5.64189583547755073984E-1, 1.27536670759978104416E0, 5.01905042251180477414E0, 6.16021097993053585195E0,
+    7.40974269950448939160E0, 2.97886665372100240670E0];
+  const S = [1, 2.26052863220117276590E0, 9.39603524938001434673E0, 1.20489539808096656605E1, 1.70814450747565897222E1,
+    9.60896809063285878198E0, 3.36907645100081516050E0];
+  const T = [9.60497373987051638749E0, 9.00260197203842689217E1, 2.23200534594684319226E3, 7.00332514112805075473E3,
+    5.55923013010394962768E4];
+  const U = [1, 3.35617141647503099647E1, 5.21357949780152679795E2, 4.59432382970980127987E3, 2.26290000613890934246E4,
+    4.92673942608635921086E4];
+  function poly(c, x) { let y = c[0]; for (let i = 1; i < c.length; i++) y = y * x + c[i]; return y; }
+
+  function erfcxPos(x) {                    // exp(x^2) erfc(x) for x >= 0
+    if (x < 1) { const z = x * x; return Math.exp(z) * (1 - x * poly(T, z) / poly(U, z)); }
+    if (x < 8) return poly(P, x) / poly(Q, x);
+    if (x < 1e7) return poly(R, x) / poly(S, x);
+    return 1 / (SQRTPI * x);
+  }
+  function erfcx(x) { return x >= 0 ? erfcxPos(x) : 2 * Math.exp(x * x) - erfcxPos(-x); }
+  function ndtr(z) {                        // P{N(0,1) <= z}
+    const x = -z / SQRT2;
+    if (x >= 0) return 0.5 * erfcxPos(x) * Math.exp(-x * x);
+    return 1 - 0.5 * erfcxPos(-x) * Math.exp(-x * x);
+  }
+  function G(a, t) { return Math.exp(-a * a / (2 * t)) / Math.sqrt(2 * Math.PI * t); }
+
+  function bisect(above, lo, hi, scale, rtol, maxit) {   // _bisect of sticky_bridge.py
+    rtol = rtol || 1e-14; maxit = maxit || 2200;
+    for (let k = 0; k < maxit; k++) {
+      const a = 0.5 * (lo + hi);
+      if (a <= lo || a >= hi) break;
+      if (above(a)) lo = a; else hi = a;
+      if (hi - lo <= rtol * scale(lo, hi)) break;
+    }
+    return 0.5 * (lo + hi);
+  }
+
+  // P{a Brownian motion with drift -alpha from 0 reaches c by time t}, for c > 0 (Proposition 4.3)
+  function passage_tail(c, t, alpha) {
+    const st = Math.sqrt(t);
+    const first = ndtr(-(c + alpha * t) / st);
+    const zm = (c - alpha * t) / st;
+    const second = zm >= 0 ? 0.5 * erfcx(zm / SQRT2) * Math.exp(-(c + alpha * t) * (c + alpha * t) / (2 * t))
+      : Math.exp(-2 * alpha * c) * ndtr(-zm);
+    return first + second;
+  }
+  // P^alpha_x{l_s >= r}; at r = 0 it is P^alpha_x{l_s > 0}
+  function drift_tail(r, x, s, mu, alpha) { return passage_tail(x + r, s - mu * r, alpha); }
+
+  // w > 0 with density proportional to (c + sqrt(t) w) exp(-z w - w^2/2), by the envelopes of Section 4.2
+  function drift_position(rng, c, t, z, alpha) {
+    const st = Math.sqrt(t);
+    if (z >= 0) {
+      const coef = [c, st];
+      const gam = [0, 1].map(j => 2 * (j + 1) / (Math.sqrt(z * z + 4 * (j + 1)) + z));
+      const lam = gam.map(g => z + g);
+      const mass = [0, 1].map(j => coef[j] * Math.exp(0.5 * gam[j] * gam[j]) / Math.pow(lam[j], j + 1));
+      for (;;) {
+        const j = rng.random() * (mass[0] + mass[1]) < mass[0] ? 0 : 1;
+        let w = 0; for (let i = 0; i <= j; i++) w += rng.exponential(); w /= lam[j];
+        if (rng.random() <= Math.exp(-0.5 * (w - gam[j]) * (w - gam[j]))) return w;
+      }
+    }
+    const wts = [alpha * t * ndtr(-z), st * (G0 - G(z, 1)), st * G0];
+    const tot = wts[0] + wts[1] + wts[2];
+    for (;;) {
+      const p = rng.random() * tot;
+      let v;
+      if (p < wts[0]) { do { v = rng.standard_normal(); } while (!(v > z)); }
+      else if (p < wts[0] + wts[1]) v = -Math.sqrt(-2 * Math.log1p(-rng.random() * (-Math.expm1(-0.5 * z * z))));
+      else v = Math.sqrt(2 * rng.exponential());
+      if (rng.random() <= (alpha * t + st * v) / (alpha * t + st * Math.abs(v))) return v - z;
+    }
+  }
+
+  // Y_s with drift alpha from x > 0 given no zero by time s, by the minimum (Proposition 4.4)
+  function no_zero(rng, Uu, x, s, alpha) {
+    const m = bisect(q => passage_tail(x - q, s, alpha) < Uu, 0, x, (lo, hi) => Math.min(lo, x - hi));
+    const c = x - m;
+    return m + Math.sqrt(s) * drift_position(rng, c, s, (c - alpha * s) / Math.sqrt(s), alpha);
+  }
+
+  // Algorithm 6: (Y_s, l_s) under P^alpha_x (Proposition 4.5)
+  function forward_drift(rng, x, s, mu, alpha) {
+    const Uu = rng.random();
+    if (Uu > drift_tail(0, x, s, mu, alpha)) return [no_zero(rng, Uu, x, s, alpha), 0];
+    const r = bisect(q => drift_tail(q, x, s, mu, alpha) >= Uu, 0, s / mu, (lo, hi) => Math.min(lo, (s - mu * hi) / mu));
+    const c = x + r, t = s - mu * r, st = Math.sqrt(t);
+    const z = (c - alpha * t) / st;
+    const ratio = alpha !== 0 ? Math.sqrt(Math.PI / 2) * erfcx(z / SQRT2) : 0;   // P{N > z} / phi(z)
+    if (rng.random() <= mu * c / (mu * c + 2 * t * (1 + alpha * st * ratio))) return [0, r];
+    return [st * drift_position(rng, c, t, z, alpha), r];
+  }
+
+  // Proposition 4.2: the law of l_T given Y_0 = x and Y_T = y under the drift alpha
+  function atom_prob(v, K) {                // expm1(v) / (expm1(v) + K) for v >= 0 and K > 0, without overflow
+    if (v <= 1) { const e = Math.expm1(v); return e / (e + K); }
+    return 1 / (1 + K * Math.exp(-v) / -Math.expm1(-v));
+  }
+  function bridgeLaw(x, y, T, mu, alpha) {
+    const gamma = Math.abs(alpha - 1 / mu), b = x + y + T / mu;
+    function psi(t) {                       // exp(b^2/2t + gamma^2 t/2) K(t)
+      const q = b / Math.sqrt(t);
+      if (mu * gamma < 1e-6) return 2 * erfcx(q / SQRT2) + 2 * Math.sqrt(t) / mu * (q * erfcx(q / SQRT2) - Math.sqrt(2 / Math.PI));
+      const qp = q + gamma * Math.sqrt(t), qm = q - gamma * Math.sqrt(t), k = 1 / (mu * gamma);
+      return (1 + k) * erfcx(qp / SQRT2) + (1 - k) * erfcx(qm / SQRT2);
+    }
+    function logK(t) { return -b * b / (2 * t) - gamma * gamma * t / 2 + Math.log(psi(t)); }
+    const lK0 = logK(T);
+    const atom = (x > 0 && y > 0) ? atom_prob(2 * x * y / T, Math.sqrt(2 * Math.PI * T) / mu * psi(T)) : 0;
+    return {
+      atom,
+      // P{l_T >= r | Y_T = y, l_T > 0} = K(T - mu r) / K(T)
+      survival(r) { return r <= 0 ? 1 : r >= T / mu ? 0 : Math.exp(logK(T - mu * r) - lK0); },
+      // the density of l_T on (0, T/mu) given Y_T = y, times P{l_T > 0 | Y_T = y}: mu K'(T - mu r) / K(T)
+      density(r) {
+        if (r <= 0 || r >= T / mu) return 0;
+        const t = T - mu * r;
+        return (1 - atom) * mu * Math.exp(Math.log(2 * G0) + Math.log(b - t / mu) - 1.5 * Math.log(t) - b * b / (2 * t)
+          - gamma * gamma * t / 2 - lK0);
+      },
+      sample(rng) {
+        if (atom > 0 && rng.random() <= atom) return 0;
+        const logU = Math.log(rng.random());
+        return bisect(q => q >= T / mu || logK(T - mu * q) - lK0 >= logU, 0, T / mu, (lo, hi) => Math.min(lo, (T - mu * hi) / mu));
+      }
+    };
+  }
+
+  const api = { makeRng, erfcx, ndtr, passage_tail, drift_tail, drift_position, forward_drift, bridgeLaw };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DriftSampler = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+(function () {
+  'use strict';
+  const D = window.DriftSampler, S = D;
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const FONT = '"LM", "LMM", "LMX", "Latin Modern Roman", serif';
+  const logScale = (v, lo, hi) => +(lo * Math.pow(hi / lo, v / 1000)).toPrecision(2);   // two significant digits
+  const fmt = v => (Math.abs(v) < 1e-12 ? '0' : (Math.abs(v) >= 100 ? v.toFixed(0) : (+v.toPrecision(3)).toString())).replace('-', '−');
+  function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), m = x / p; return p * (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10); }
+  function setup(cv) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, W: w, H: h };
+  }
+  function text(ctx, s, x, y, align, base, italic, size, color) {
+    ctx.font = (italic ? 'italic ' : '') + (size || 14) + 'px ' + FONT; ctx.textAlign = align; ctx.textBaseline = base;
+    ctx.fillStyle = color || css('--val'); ctx.fillText(s, x, y);
+  }
+  // axes with ticks; returns the maps from data to pixels
+  function frame(ctx, box, xr, yr, xlab, ylab) {
+    const [x0, y0, w, h] = box, val = css('--val');
+    const X = v => x0 + (v - xr[0]) / (xr[1] - xr[0]) * w, Y = v => y0 + h - (v - yr[0]) / (yr[1] - yr[0]) * h;
+    ctx.strokeStyle = val; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 + h); ctx.lineTo(x0 + w, y0 + h); ctx.stroke();
+    const xs = niceStep((xr[1] - xr[0]) / 5), ys = niceStep((yr[1] - yr[0]) / 4);
+    for (let v = Math.ceil(xr[0] / xs) * xs; v <= xr[1] + 1e-9; v += xs) {
+      ctx.beginPath(); ctx.moveTo(X(v), y0 + h); ctx.lineTo(X(v), y0 + h + 4); ctx.stroke();
+      text(ctx, fmt(v), X(v), y0 + h + 6, 'center', 'top', false, 13);
+    }
+    for (let v = Math.ceil(yr[0] / ys) * ys; v <= yr[1] + 1e-9; v += ys) {
+      ctx.beginPath(); ctx.moveTo(x0 - 4, Y(v)); ctx.lineTo(x0, Y(v)); ctx.stroke();
+      text(ctx, fmt(v), x0 - 7, Y(v), 'right', 'middle', false, 13);
+    }
+    if (xlab) text(ctx, xlab, x0 + w + 8, y0 + h, 'left', 'middle', true, 15);
+    if (ylab) text(ctx, ylab, x0, y0 - 6, 'center', 'bottom', true, 15);
+    return { X, Y };
+  }
+
+  // ===================================================================== drifting away from 0
+  const TA = 4, NSTEP = 200, NPATH = 100;
+  let seedA = 1;
+  const pA = () => ({ alpha: logScale(+$('aA').value, 0.05, 4), mu: logScale(+$('mA').value, 0.05, 5), x: Math.round(+$('xA').value / 5) / 100 });
+  function showA() { const p = pA(); $('aAv').textContent = fmt(p.alpha); $('mAv').textContent = fmt(p.mu); $('xAv').textContent = fmt(p.x); }
+
+  function drawA(nHist) {
+    const { alpha, mu, x } = pA();
+    showA();
+    // the paths
+    const h = TA / NSTEP, paths = [];
+    let top = Math.max(1.2 * x, 0.5);
+    for (let i = 0; i < NPATH; i++) {
+      const rng = S.makeRng((seedA * 100003 + i * 7919) >>> 0);
+      const ys = new Float64Array(NSTEP + 1); ys[0] = x;
+      for (let k = 1; k <= NSTEP; k++) ys[k] = D.forward_drift(rng, ys[k - 1], h, mu, alpha)[0];
+      paths.push(ys);
+    }
+    const ends = paths.map(p => p[NSTEP]).sort((a, b) => a - b);
+    top = Math.max(top, ends[Math.floor(0.95 * (NPATH - 1))] * 1.1);
+    {
+      const { ctx, W, H } = setup($('cvP'));
+      const bx = [54, 24, W - 82, H - 52];
+      const { X, Y } = frame(ctx, bx, [0, TA], [0, top], 's', '𝔜');
+      ctx.save(); ctx.beginPath(); ctx.rect(bx[0], 0, bx[2] + 2, bx[1] + bx[3] + 1); ctx.clip();
+      ctx.strokeStyle = css('--navy'); ctx.lineWidth = 1; ctx.globalAlpha = 0.45; ctx.lineJoin = 'round';
+      for (let i = 1; i < NPATH; i++) { const p = paths[i]; ctx.beginPath(); for (let k = 0; k <= NSTEP; k++) { const px = X(k * h), py = Y(p[k]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let k = 0; k <= NSTEP; k++) { const px = X(k * h), py = Y(paths[0][k]); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+      ctx.restore();
+    }
+    // the histogram of the time at 0 by time T
+    const rng = S.makeRng((seedA * 7 + 1) >>> 0), NB = 40, bw = TA / NB, cnt = new Float64Array(NB);
+    let n0 = 0;
+    for (let i = 0; i < nHist; i++) {
+      const l = D.forward_drift(rng, x, TA, mu, alpha)[1];
+      if (l === 0) { n0++; continue; }
+      cnt[Math.min(NB - 1, Math.floor(mu * l / bw))]++;
+    }
+    const exact = new Float64Array(NB);               // P{mu l_T in bin}, from the tail of Proposition 4.3
+    for (let b = 0; b < NB; b++) exact[b] = D.drift_tail(b * bw / mu, x, TA, mu, alpha) - (b + 1 < NB ? D.drift_tail((b + 1) * bw / mu, x, TA, mu, alpha) : 0);
+    const hit = Math.exp(-2 * alpha * x), rate = 2 * alpha / mu;       // mu l_infinity: atom 1 - hit, then exponential
+    const limDens = v => hit * rate * Math.exp(-rate * v);
+    let ymax = 0;
+    for (let b = 0; b < NB; b++) ymax = Math.max(ymax, exact[b] / bw, cnt[b] / nHist / bw);
+    ymax = ymax * 1.12 || 1;
+    {
+      const { ctx, W, H } = setup($('cvH'));
+      const bx = [54, 24, W - 82, H - 52];
+      const { X, Y } = frame(ctx, bx, [0, TA], [0, ymax], 'μℓ', '');
+      text(ctx, 'density', bx[0] - 30, 6, 'left', 'top', false, 13, css('--muted'));
+      ctx.save(); ctx.beginPath(); ctx.rect(bx[0], bx[1] - 4, bx[2] + 2, bx[3] + 4); ctx.clip();
+      ctx.fillStyle = css('--tint');
+      for (let b = 0; b < NB; b++) { const v = cnt[b] / nHist / bw; ctx.fillRect(X(b * bw) + 0.5, Y(v), X((b + 1) * bw) - X(b * bw) - 1, Y(0) - Y(v)); }
+      ctx.strokeStyle = css('--val'); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let b = 0; b < NB; b++) { const v = exact[b] / bw; b ? ctx.lineTo(X(b * bw), Y(v)) : ctx.moveTo(X(0), Y(v)); ctx.lineTo(X((b + 1) * bw), Y(v)); }
+      ctx.stroke();
+      ctx.strokeStyle = css('--grey'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k <= 200; k++) { const v = k / 200 * TA, py = Y(limDens(v)); k ? ctx.lineTo(X(v), py) : ctx.moveTo(X(v), py); }
+      ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    }
+    const p0 = 1 - D.drift_tail(0, x, TA, mu, alpha);
+    $('readA').innerHTML = `<span><i>μα</i> = <b>${fmt(mu * alpha)}</b></span>` +
+      `<span>ℙ{<i>ℓ<sub>T</sub></i> = 0}: exact <b>${p0.toFixed(4)}</b>, sample <b>${(n0 / nHist).toFixed(4)}</b></span>` +
+      `<span>ℙ{<i>ℓ</i><sub>∞</sub> = 0} = 1 − <i>e</i><sup>−2<i>αx</i></sup> = <b>${(1 - hit).toFixed(4)}</b></span>` +
+      `<span>mean of <i>μℓ</i><sub>∞</sub> given a hit: <i>μ</i>/(2<i>α</i>) = <b>${fmt(mu / (2 * alpha))}</b></span>` +
+      `<span>draws <b>${nHist.toLocaleString('en-US')}</b></span>`;
+  }
+
+  // ===================================================================== two drifts, one bridge
+  const TB = 1;
+  let seedB = 1;
+  const lin = (v, lo, hi) => Math.round(100 * (lo + (hi - lo) * v / 1000)) / 100;   // two decimals
+  const pB = () => ({ alpha: lin(+$('aB').value, -2, 4), mu: logScale(+$('mB').value, 0.2, 5), x: lin(+$('xB').value, 0, 1.5), y: lin(+$('yB').value, 0, 1.5) });
+  function showB() { const p = pB(); $('aBv').textContent = fmt(p.alpha); $('mBv').textContent = fmt(p.mu); $('xBv').textContent = fmt(p.x); $('yBv').textContent = fmt(p.y); }
+
+  function drawB(nDraw) {
+    const { alpha, mu, x, y } = pB();
+    showB();
+    const partner = 2 / mu - alpha, kap = a => 0.5 * mu * a * a - a, k = kap(alpha);
+    // the parabola
+    {
+      const { ctx, W, H } = setup($('cvK'));
+      const c = 1 / mu, half = Math.max(1.25 * Math.abs(alpha - c), 1.3 / mu, 0.6);
+      const xr = [c - half, c + half], kmin = -1 / (2 * mu), kmax = kap(c + half);
+      const yr = [kmin - 0.12 * (kmax - kmin), kmax + 0.05 * (kmax - kmin)];
+      const { X, Y } = frame(ctx, [46, 24, W - 70, H - 52], xr, yr, 'α', 'κ');
+      ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(xr[0]), Y(0)); ctx.lineTo(X(xr[1]), Y(0)); ctx.stroke();
+      ctx.strokeStyle = css('--val'); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = 0; i <= 200; i++) { const a = xr[0] + i / 200 * (xr[1] - xr[0]); i ? ctx.lineTo(X(a), Y(kap(a))) : ctx.moveTo(X(a), Y(kap(a))); }
+      ctx.stroke();
+      ctx.strokeStyle = css('--muted'); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(alpha), Y(k)); ctx.lineTo(X(partner), Y(k)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = css('--query'); ctx.beginPath(); ctx.arc(X(partner), Y(k), 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = css('--navy'); ctx.beginPath(); ctx.arc(X(alpha), Y(k), 5, 0, 2 * Math.PI); ctx.fill();
+    }
+    // the law of mu l_T given Y_T = y, on l_T > 0
+    const L = D.bridgeLaw(x, y, TB, mu, alpha), L0 = D.bridgeLaw(x, y, TB, mu, 0), Lp = D.bridgeLaw(x, y, TB, mu, partner);
+    const NB = 40, bw = TB / NB, ca = new Float64Array(NB), cp = new Float64Array(NB);
+    const ra = S.makeRng((seedB * 31 + 3) >>> 0), rp = S.makeRng((seedB * 31 + 17) >>> 0);
+    let za = 0, zp = 0;
+    for (let i = 0; i < nDraw; i++) {
+      const a = L.sample(ra); if (a === 0) za++; else ca[Math.min(NB - 1, Math.floor(mu * a / bw))]++;
+      const b = Lp.sample(rp); if (b === 0) zp++; else cp[Math.min(NB - 1, Math.floor(mu * b / bw))]++;
+    }
+    const dens = (Lw, v) => Lw.density(v / mu) / mu;  // the density of mu l_T on (0, T), with mass 1 - atom
+    const grid = 300; let ymax = 0;
+    for (let i = 1; i < grid; i++) { const v = i / grid * TB; ymax = Math.max(ymax, dens(L, v), dens(L0, v)); }
+    for (let b = 0; b < NB; b++) ymax = Math.max(ymax, ca[b] / nDraw / bw);
+    ymax = ymax * 1.1 || 1;
+    {
+      const { ctx, W, H } = setup($('cvL'));
+      const bx = [54, 24, W - 82, H - 52];
+      const { X, Y } = frame(ctx, bx, [0, TB], [0, ymax], 'μℓ', '');
+      text(ctx, 'density', bx[0] - 30, 6, 'left', 'top', false, 13, css('--muted'));
+      ctx.save(); ctx.beginPath(); ctx.rect(bx[0], bx[1] - 4, bx[2] + 2, bx[3] + 4); ctx.clip();
+      ctx.fillStyle = css('--tint');
+      for (let b = 0; b < NB; b++) { const v = ca[b] / nDraw / bw; ctx.fillRect(X(b * bw) + 0.5, Y(v), X((b + 1) * bw) - X(b * bw) - 1, Y(0) - Y(v)); }
+      ctx.strokeStyle = css('--query'); ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let b = 0; b < NB; b++) { const v = cp[b] / nDraw / bw; b ? ctx.lineTo(X(b * bw), Y(v)) : ctx.moveTo(X(0), Y(v)); ctx.lineTo(X((b + 1) * bw), Y(v)); }
+      ctx.stroke();
+      ctx.strokeStyle = css('--grey'); ctx.setLineDash([5, 4]); ctx.beginPath();
+      for (let i = 1; i < grid; i++) { const v = i / grid * TB; i > 1 ? ctx.lineTo(X(v), Y(dens(L0, v))) : ctx.moveTo(X(v), Y(dens(L0, v))); }
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = css('--val'); ctx.lineWidth = 1.8; ctx.beginPath();
+      for (let i = 1; i < grid; i++) { const v = i / grid * TB; i > 1 ? ctx.lineTo(X(v), Y(dens(L, v))) : ctx.moveTo(X(v), Y(dens(L, v))); }
+      ctx.stroke(); ctx.restore();
+    }
+    const atomTxt = (x > 0 && y > 0)
+      ? `<span>ℙ{<i>ℓ<sub>T</sub></i> = 0 | 𝔜<sub><i>T</i></sub> = <i>y</i>}: exact <b>${L.atom.toFixed(4)}</b>, draws at <i>α</i> <b>${(za / nDraw).toFixed(4)}</b>, at 2/<i>μ</i> − <i>α</i> <b>${(zp / nDraw).toFixed(4)}</b>, without drift <b>${L0.atom.toFixed(4)}</b></span>`
+      : `<span>no atom at <i>ℓ<sub>T</sub></i> = 0, since <i>x</i> = 0 or <i>y</i> = 0</span>`;
+    $('readB').innerHTML = `<span><i>α</i> = <b>${fmt(alpha)}</b></span><span>2/<i>μ</i> − <i>α</i> = <b>${fmt(partner)}</b></span>` +
+      `<span><i>κ</i> = <b>${fmt(k)}</b></span>` + atomTxt + `<span>draws <b>${nDraw.toLocaleString('en-US')}</b> at each drift</span>`;
+  }
+
+  // ===================================================================== events
+  const FAST = 4000, FULL = 40000;
+  const raf = {};
+  function wire(ids, draw, key) {
+    for (const id of ids) {
+      $(id).addEventListener('input', () => { cancelAnimationFrame(raf[key]); raf[key] = requestAnimationFrame(() => draw(FAST)); });
+      $(id).addEventListener('change', () => { cancelAnimationFrame(raf[key]); raf[key] = requestAnimationFrame(() => draw(FULL)); });
+    }
+  }
+  wire(['aA', 'mA', 'xA'], drawA, 'A');
+  wire(['aB', 'mB', 'xB', 'yB'], drawB, 'B');
+  $('newA').addEventListener('click', () => { seedA++; drawA(FULL); });
+  $('newB').addEventListener('click', () => { seedB++; drawB(FULL); });
+  let rt = 0;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { drawA(FULL); drawB(FULL); }, 80); }).observe(document.querySelector('main'));
+  if (document.fonts) document.fonts.ready.then(() => { drawA(FULL); drawB(FULL); });
+  showA(); showB();
+})();
+</script>
+</body>
+</html>
